@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: wp_db
+    restart: always
+    environment:
+      MARIADB_DATABASE: wordpress_db
+      MARIADB_USER: wp_user
+      MARIADB_PASSWORD: 1234
+      MARIADB_ROOT_PASSWORD: 1234
+    volumes:
+      - db_data:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    container_name: wp_app
+    depends_on:
+      - db
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress_db
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: 1234
+    volumes:
+      - wp_data:/var/www/html
+      - ./plugins/reservas:/var/www/html/wp-content/plugins/reservas
+
+volumes:
+  db_data:
+  wp_data:
